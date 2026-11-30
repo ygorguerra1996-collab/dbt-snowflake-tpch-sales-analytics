@@ -1,7 +1,7 @@
 with parts as (
 select * from {{ref('__parts')}}
 
-),
+)
 
 
 select 
