@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: dim_customers
+    columns:
+      - name: CUSTOMER_KEY_SURROGATE
+        data_tests: [unique,not_null]
+
+  - name: dim_suppliers
+    columns:
+      - name: SUPPLIER_KEY_SURROGATE
+        data_tests: [unique, not_null]
+
+  - name: dim_parts
+    columns:
+      - name: part_key_surrogate
+        data_tests: [unique, not_null]
+
+  - name: fct_order_items
+    columns:
+      - name: ORDER_ITEM_KEY_SURROGATE
+        data_tests: [unique, not_null]
+      - name: CUSTOMER_KEY_SURROGATE
+        data_tests: 
+          - not_null
+          - relationships:
+             arguments:
+              to: ref('dim_customers')
+              field: CUSTOMER_KEY_SURROGATE
+
+      - name: supplier_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_suppliers')
+                field: SUPPLIER_KEY_SURROGATE
+      - name: part_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_parts')
+                field: PART_KEY_SURROGATE
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['F', 'O', 'P']

@@ -1,13 +1,11 @@
 with parts as (
 select * from {{ref('__parts')}}
 
-),
-
-part_suppliers as (
-select * from {{ref('__part_suppliers')}}
 )
 
+
 select 
+{{ dbt_utils.generate_surrogate_key(['part_id']) }} as part_key_surrogate,
 PART_ID,
 PART_NAME,
 MANUFACTURER,
