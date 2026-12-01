@@ -28,14 +28,14 @@ models:
               to: ref('dim_customers')
               field: CUSTOMER_KEY_SURROGATE
 
-      - name: supplier_key
+      - name: SUPPLIER_KEY_SURROGATE
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_suppliers')
                 field: SUPPLIER_KEY_SURROGATE
-      - name: part_key
+      - name: PART_KEY_SURROGATE
         data_tests:
           - not_null
           - relationships:

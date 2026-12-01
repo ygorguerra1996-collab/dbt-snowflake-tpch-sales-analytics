@@ -21,7 +21,7 @@ regions as (
 order_items_with_final_price as (
     select
         *,
-        extended_price * (1 - discount_rate) * (1 + tax_rate) as final_revenue
+        extended_price * (1 - discount_rate) as final_revenue
     from order_items
 )
 
