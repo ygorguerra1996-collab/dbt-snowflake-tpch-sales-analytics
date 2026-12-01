@@ -1,3 +1,10 @@
+
+{{ config(
+    materialized='incremental',
+    unique_key='order_item_key_surrogate'
+) }}
+
+
 select 
 {{ dbt_utils.generate_surrogate_key(['order_id', 'line_number']) }} as order_item_key_surrogate,
 order_id,
@@ -18,4 +25,10 @@ tax_rate,
 final_revenue,
 extended_price * discount_rate as discount_amount
 from {{ref("int_order_items_enriched")}}
+
+
+
+{% if is_incremental() %}  --- only runs if the model is configured as incremental AND the table exists in the DW AND you didn't run full_refresh. So, the first time it runs the full table
+where order_date >= (select max(order_date) from {{ this }})
+{% endif %}
 
