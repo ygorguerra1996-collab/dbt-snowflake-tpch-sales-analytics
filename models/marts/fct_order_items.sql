@@ -15,6 +15,7 @@ quantity,
 extended_price,
 discount_rate,
 tax_rate,
-final_revenue
+final_revenue,
+extended_price * discount_rate as discount_amount
 from {{ref("int_order_items_enriched")}}
 
