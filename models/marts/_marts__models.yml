@@ -58,4 +58,18 @@ models:
         - accepted_values:
             arguments:
               values: ['Champion', 'Normal', 'At_risk', 'Critical']
-  
+  - name: mart_supplier_performance
+    columns:
+      - name: supplier_key_surrogate
+        data_tests: [unique, not_null]
+      - name: pct_delayed
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+      - name: revenue_at_risk
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
