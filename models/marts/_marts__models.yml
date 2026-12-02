@@ -47,3 +47,15 @@ models:
           - accepted_values:
               arguments:
                 values: ['F', 'O', 'P']
+
+  - name: mart_customer_segmentation
+    columns:
+    - name: customer_key_surrogate
+      data_tests: [unique, not_null]
+    - name: customer_classification
+      data_tests:
+        - not_null
+        - accepted_values:
+            arguments:
+              values: ['Champion', 'Normal', 'At_risk', 'Critical']
+  
