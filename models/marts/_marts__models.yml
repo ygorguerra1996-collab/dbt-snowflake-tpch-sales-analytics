@@ -2,11 +2,13 @@ version: 2
 
 models:
   - name: dim_customers
+    description: "One row per customer, with segment, nation and region."
     columns:
       - name: CUSTOMER_KEY_SURROGATE
         data_tests: [unique,not_null]
 
   - name: dim_suppliers
+    description: "one row per supplier"
     columns:
       - name: SUPPLIER_KEY_SURROGATE
         data_tests: [unique, not_null]
@@ -16,11 +18,22 @@ models:
       - name: part_key_surrogate
         data_tests: [unique, not_null]
 
+
   - name: fct_order_items
+    description: "One row per order item (order_id + line_number). Holds the keys to the
+      customer, supplier and part dimensions, the order and delivery dates and
+      the monetary measures. Descriptive attributes live in the dimensions.
+      Incremental model, filtered by order_date."
     columns:
       - name: ORDER_ITEM_KEY_SURROGATE
+        description: "Primary key. Surrogate key (hash of order_id and line_number)."
         data_tests: [unique, not_null]
+      - name: order_id
+        description: "Order identifier from the source. Repeats across the items of the same order."
+      - name: line_number
+        description: "Position of the item within the order. Together with order_id it identifies the item in the source."
       - name: CUSTOMER_KEY_SURROGATE
+        description: "Foreign key to dim_customers (hash of customer_id)."
         data_tests: 
           - not_null
           - relationships:
@@ -29,6 +42,7 @@ models:
               field: CUSTOMER_KEY_SURROGATE
 
       - name: SUPPLIER_KEY_SURROGATE
+        description:  "Foreign key to dim_suppliers (hash of supplier_id)."
         data_tests:
           - not_null
           - relationships:
@@ -36,6 +50,7 @@ models:
                 to: ref('dim_suppliers')
                 field: SUPPLIER_KEY_SURROGATE
       - name: PART_KEY_SURROGATE
+        description: "Foreign key to dim_parts (hash of part_id)."
         data_tests:
           - not_null
           - relationships:
@@ -43,39 +58,128 @@ models:
                 to: ref('dim_parts')
                 field: PART_KEY_SURROGATE
       - name: order_status
+        description: "Order status: F (fulfilled), O (open) or P (partial)."
         data_tests:
           - accepted_values:
               arguments:
                 values: ['F', 'O', 'P']
 
+      - name: order_date
+        description: "Date the order was placed. Column used to filter the incremental loads."
+      - name: ship_date
+        description: "Date the item was shipped."
+      - name: commit_date
+        description: "Delivery date promised to the customer."
+      - name: receipt_date
+        description: "Date the item was actually received. An item is late when receipt_date is after commit_date."
+      - name: quantity
+        description: "Number of units of the item."
+      - name: extended_price
+        description: "Gross value of the item line (unit price times quantity), before discount and tax."
+      
+
       - name: DISCOUNT_RATE
+        description: "Discount applied to the item, as a fraction (0.05 = 5%)."
         data_tests:
           - dbt_utils.expression_is_true:
               arguments:
                 expression: "between 0 and 1"
+      - name: tax_rate
+        description: "Tax rate charged on top of the item price, as a fraction. Not included in the revenue columns."
+      - name: final_revenue
+        description: "Net revenue of the item line: extended_price minus the discount"
+      - name: discount_amount
+        description: "Discount in currency for the item line (extended_price times discount_rate)."
 
   - name: mart_customer_segmentation
+    description: "One row per customer who placed at least one order. RFM scores (1 to 4 quartiles) summed into a score and mapped to a label. Customers with no orders are excluded."
     columns:
     - name: customer_key_surrogate
+      description: "Surrogate key for the customer (hash of customer_id). Joins to dim_customers."
       data_tests: [unique, not_null]
+    - name: CUSTOMER_NAME
+      description: "Describes the name of the customer identified in the customer_key_surrogate. Is present in dim_customers as well."
+    - name: ORDER_COUNT
+      description: "Number of distinct orders placed by the customer (the frequency in RFM)"
+    - name: last_order
+      description: "Date of the last purchase made by the customer, used to calculate the recency, and with so, evaluate the situation of the customer"
+    - name: TOTAL_REVENUE
+      description: "Total amount of revenue that each customer generated after removing the discounts"
+    - name: ORDER_COUNT_RATING
+      description: "each customer was segregated in a category from 1 to 4 based on how many orders they had. the higher the note, the more orders they have placed"
+    - name: TOTAL_REVENUE_RATING
+      description: "each customer was segregated in a category from 1 to 4 based on the total revenue they generated (after discount). The higher the note, the more revenue they generated"
+    - name: LAST_ORDER_RATING
+      description: "they also received a number from 1 to 4 regarding their last purchase. The most recent the last purchase, higher the note"
+    - name: SCORE
+      description: "this column is a sum of order_count_rating, total_revenue_rating e last_order_rating. this column will be used to define the customer classification"
     - name: customer_classification
+      description: "this column uses the rating columns and the score column to classify the customers in 4 categories:
+          At_risk: if last_order_rating <= 2 and order_count_rating >= 3 and total_revenue_rating >= 3 OR if score was 5 or 6
+          'champion' if score was higher than or equal 10
+          'normal' if the score was 7,8 or 9
+          'critical' if score was below 5"
       data_tests:
         - not_null
         - accepted_values:
             arguments:
               values: ['Champion', 'Normal', 'At_risk', 'Critical']
+
+
   - name: mart_supplier_performance
+    description: "one row per supplier. All suppliers are regarded in this one regardless if they have orders or not. focused on analysing suppliers efficiency as it brings % of delayed deliveries and avg days of delay"
     columns:
       - name: supplier_key_surrogate
+        description: "surrogate key for the supplier, joins with dim_suppliers"
         data_tests: [unique, not_null]
+      - name: supplier_name
+        description: "Supplier name. Comes from dim_suppliers."
       - name: pct_delayed
+        description: "among all the deliveries that this supplier did, this column show which percentage were done with delay.Shown as a number from 0 to 100"
         data_tests:
           - dbt_utils.accepted_range:
               arguments:
                 min_value: 0
                 max_value: 100
+      - name: TOTAL_ITEMS_DELIVERED
+        description: "count of all the items that the supplier delivered. Comes from the fact table"
+      - name: DELAYED_DELIVERIES
+        description: "the number of delayed deliveries that this supplier had; used in the pct_delayed calculation"
       - name: revenue_at_risk
+        description: "A sum of all of the final_revenue (after removing discounts) from the items that were delivered with delay. It says how much money we risked losing due to delays"
         data_tests:
           - dbt_utils.accepted_range:
               arguments:
                 min_value: 0
+      - name: AVG_DELAY_DAYS
+        description: "Among the deliveries done with delay, this column says the average in days that differ from the expected receipt date."
+
+  - name: mart_revenue_monthly
+    description: "one row per month/year, region and market segment. This marts shows the performance over time in each region and time regarding gross and net revenue"
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - order_month
+              - region_name
+              - market_segment
+    columns:
+      - name: ORDER_MONTH
+        description: "the year and month of each period, in the format yyyy-mm-dd, with the day being always the first day of the month"
+        data_tests: [not_null]
+      - name: region_name
+        description: "the client's region. this column comes from the dim_customers table"
+      - name: MARKET_SEGMENT
+        description: "the client's segment. this column comes from the dim_customers table"
+      - name: gross_revenue
+        description: "sum of the extended prices in the orders. It's the revenue with no discounts."
+      - name: total_discount
+        description: "the total amount of discount conceived. this column is obtained by applying the discount_rate to the extended price column."
+      - name: net_revenue
+        description: "obtained by deducting the total_discount from the extended price column. It's the revenue amount after deducting discount."
+
+
+
+
+
+
