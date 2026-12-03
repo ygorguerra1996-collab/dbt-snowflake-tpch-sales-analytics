@@ -48,6 +48,12 @@ models:
               arguments:
                 values: ['F', 'O', 'P']
 
+      - name: DISCOUNT_RATE
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "between 0 and 1"
+
   - name: mart_customer_segmentation
     columns:
     - name: customer_key_surrogate
