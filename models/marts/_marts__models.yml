@@ -52,7 +52,7 @@ models:
         data_tests:
           - dbt_utils.expression_is_true:
               arguments:
-                expression: "discount_rate between 0 and 1"
+                expression: "between 0 and 1"
 
   - name: mart_customer_segmentation
     columns:
