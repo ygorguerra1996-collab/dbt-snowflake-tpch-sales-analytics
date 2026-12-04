@@ -1,0 +1,33 @@
+name: dbt CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    env:
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
+      SNOWFLAKE_ROLE: ACCOUNTADMIN
+      SNOWFLAKE_DATABASE: DBT_PORTFOLIO
+      SNOWFLAKE_WAREHOUSE: DBT_WH
+      SNOWFLAKE_SCHEMA: ci_pr_${{ github.event.number }}
+      DBT_PROFILES_DIR: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dbt
+        run: pip install "dbt-snowflake>=1.10,<2.0"
+
+      - name: Install packages
+        run: dbt deps
+
+      - name: Build
+        run: dbt build
