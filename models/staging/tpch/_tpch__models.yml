@@ -1,11 +1,11 @@
 version: 2
 
 models:
-  - name: stg_tpch__regions
+  - name: ___regions
     columns:
       - name: region_id
         data_tests: [unique, not_null]
-  - name: stg_tpch__nations
+  - name: ___nations
     columns:
       - name: nation_id
         data_tests: [unique, not_null]
@@ -13,13 +13,13 @@ models:
         data_tests:
           - relationships:
               arguments:
-                to: ref('stg_tpch__regions')
+                to: ref('___regions')
                 field: region_id
-  - name: stg_tpch__suppliers
+  - name: ___suppliers
     columns:
       - name: supplier_id
         data_tests: [unique, not_null]
-  - name: stg_tpch__customers
+  - name: __customers
     columns:
       - name: customer_id
         data_tests: [unique, not_null]
@@ -28,16 +28,16 @@ models:
           - accepted_values:
               arguments:
                 values: ['AUTOMOBILE', 'BUILDING', 'FURNITURE', 'HOUSEHOLD', 'MACHINERY']
-  - name: stg_tpch__parts
+  - name: __parts
     columns:
       - name: part_id
         data_tests: [unique, not_null]
-  - name: stg_tpch__part_suppliers
+  - name: __part_suppliers
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [part_id, supplier_id]
-  - name: stg_tpch__orders
+  - name: __orders
     columns:
       - name: order_id
         data_tests: [unique, not_null]
@@ -46,7 +46,7 @@ models:
           - accepted_values:
               arguments:
                 values: ['F', 'O', 'P']
-  - name: stg_tpch__order_items
+  - name: __order_items
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
