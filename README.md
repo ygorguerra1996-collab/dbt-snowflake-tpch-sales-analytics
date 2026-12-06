@@ -15,6 +15,12 @@ A global distributor wants to answer three questions:
 | Who are the best customers and who is at risk of churn? | `mart_customer_segmentation` |
 | Which suppliers deliver late and how much revenue is affected? | `mart_supplier_performance` |
 
+## Dashboard
+
+![Dashboard](docs/dashboard.png)
+
+Built in Power BI from CSV exports of the three business marts (static snapshot).
+
 ## Architecture
 
 ```mermaid
