@@ -1,0 +1,14 @@
+version: 2
+
+exposures:
+  - name: sales_analytics_dashboard
+    type: dashboard
+    maturity: low
+    description: "Power BI dashboard answering the three business questions: revenue over time, customer segments and supplier delays."
+    owner:
+      name: Ygor Guerra
+      email: email@email.com
+    depends_on:
+      - ref('mart_revenue_monthly')
+      - ref('mart_customer_segmentation')
+      - ref('mart_supplier_performance')
