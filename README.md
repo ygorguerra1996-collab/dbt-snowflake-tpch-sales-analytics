@@ -31,9 +31,12 @@ flowchart LR
     D --> E[mart_revenue_monthly]
     D --> F[mart_customer_segmentation]
     D --> G[mart_supplier_performance]
+    E --> H[Power BI dashboard]
+    F --> H
+    G --> H
 ```
 
-**Stack:** Snowflake, dbt, GitHub Actions.
+**Stack:** Snowflake, dbt, GitHub Actions, Power BI.
 
 ## Lineage
 
