@@ -49,3 +49,9 @@ sources:
           - dbt_utils.unique_combination_of_columns:
               arguments:
                 combination_of_columns: [l_orderkey, l_linenumber]
+
+  - name: tpch_copy
+    database: DBT_PORTFOLIO
+    schema: SNAPSHOT_SOURCE
+    tables:
+      - name: customer_scd_simulation

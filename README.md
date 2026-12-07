@@ -58,6 +58,16 @@ flowchart LR
   priority rule for high-value customers who stopped buying (`At_risk`).
 - **Customer mart scope:** only customers with at least one order (~100k of 150k).
 
+## Snapshot (SCD2)
+
+`snap_customer` tracks changes to `market_segment` and `account_balance` using the
+dbt `check` strategy. Because the TPC-H sample data is read-only and static, a copy
+of `CUSTOMER` (`snapshot_source.customer_scd_simulation`) simulates a source system
+that changes. After updating three customers and running `dbt snapshot` again, each
+one has two rows: the closed old version and the open current one.
+
+![Snapshot](docs/snapshot.png)
+
 ## Testing and CI
 
 - 59 tests: unique, not_null, relationships, accepted_values,

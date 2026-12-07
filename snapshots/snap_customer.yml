@@ -1,0 +1,9 @@
+snapshots:
+
+  - name: snap_customer
+    relation: source ('tpch_copy', 'customer_scd_simulation')
+    config:
+      schema: snapshots
+      unique_key: c_custkey
+      strategy: check
+      check_cols: [c_mktsegment, c_acctbal]
