@@ -81,21 +81,45 @@ one has two rows: the closed old version and the open current one.
 
 ## How to run
 
-1. Create a Snowflake account (the sample data share is included).
-2. Run the setup:
+**Prerequisites:** a Snowflake account (the free trial works) and Python 3.11+.
+
+1. Run the setup in a Snowflake worksheet as `ACCOUNTADMIN`:
    ```sql
    CREATE WAREHOUSE IF NOT EXISTS DBT_WH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE;
    CREATE DATABASE IF NOT EXISTS DBT_PORTFOLIO;
    ```
-3. Set the environment variables: `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`,
-   `SNOWFLAKE_PASSWORD`, `SNOWFLAKE_ROLE`, `SNOWFLAKE_DATABASE`,
-   `SNOWFLAKE_WAREHOUSE`, `SNOWFLAKE_SCHEMA`.
-4. Install and build:
+   If `SNOWFLAKE_SAMPLE_DATA` does not appear in your account, create it with:
+   ```sql
+   CREATE DATABASE SNOWFLAKE_SAMPLE_DATA FROM SHARE SFC_SAMPLES.SAMPLE_DATA;
    ```
-   pip install dbt-snowflake
-   dbt deps
-   dbt build
+2. Set the environment variables (example for bash; use `$env:NAME="value"` in PowerShell):
    ```
+   export SNOWFLAKE_ACCOUNT="orgname-accountname"
+   export SNOWFLAKE_USER="your_user"
+   export SNOWFLAKE_PASSWORD="your_password"
+   export SNOWFLAKE_ROLE="ACCOUNTADMIN"
+   export SNOWFLAKE_DATABASE="DBT_PORTFOLIO"
+   export SNOWFLAKE_WAREHOUSE="DBT_WH"
+   export SNOWFLAKE_SCHEMA="DEV"
+   ```
+3. Install and build:
+   ```
+   pip install "dbt-snowflake>=1.10,<2.0"
+   dbt deps --profiles-dir .
+   dbt build --profiles-dir . --exclude resource_type:snapshot
+   ```
+
+The first build takes a few minutes (about 6M rows in the fact table).
+
+**Optional, snapshot demo:** the snapshot reads a copy of `CUSTOMER` that simulates a
+changing source. To reproduce it:
+```sql
+CREATE SCHEMA IF NOT EXISTS DBT_PORTFOLIO.SNAPSHOT_SOURCE;
+CREATE OR REPLACE TABLE DBT_PORTFOLIO.SNAPSHOT_SOURCE.CUSTOMER_SCD_SIMULATION AS
+SELECT * FROM SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.CUSTOMER;
+```
+Then run `dbt snapshot --profiles-dir .`, change a few rows in that table with an
+`UPDATE`, and run `dbt snapshot --profiles-dir .` again.
 
 ## Limitations and next steps
 
