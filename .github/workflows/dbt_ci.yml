@@ -30,4 +30,4 @@ jobs:
         run: dbt deps
 
       - name: Build
-        run: dbt build
+        run: dbt build --exclude resource_type:snapshot

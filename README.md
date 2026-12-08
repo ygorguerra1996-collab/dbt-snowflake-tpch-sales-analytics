@@ -76,6 +76,9 @@ one has two rows: the closed old version and the open current one.
 - GitHub Actions runs `dbt build` on every pull request, in an isolated
   schema per PR (`ci_pr_<number>`).
 
+  - Snapshots are excluded from the CI build: they only make sense on a source that
+  changes over time, so they are run manually.
+
 ## How to run
 
 1. Create a Snowflake account (the sample data share is included).
@@ -101,4 +104,4 @@ one has two rows: the closed old version and the open current one.
 - Staging model names (`___regions`, `__orders`...) predate the naming
   convention in `STYLE_GUIDE.md`.
 - CI uses `ACCOUNTADMIN`; in production it would use a least-privilege role.
-- Not included: snapshot, source freshness, `recency` test (dataset is from 1998).
+- Not included: source freshness, `recency` test (dataset is from 1998).
